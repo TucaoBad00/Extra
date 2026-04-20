@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Produtos e Categorias</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .produto-detalhes {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .produto-detalhes h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .produto-detalhes p {
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        .produto-detalhes strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Gerenciamento de Produtos e Categorias</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('cadastros')">Cadastros</button>
+            <button class="tab-btn" onclick="showTab('listagem')">Listagem de Produtos</button>
+            <button class="tab-btn" onclick="showTab('busca')">Buscar Produto</button>
+            <button class="tab-btn" onclick="showTab('categoria-produtos')">Produtos por Categoria</button>
+            <button class="tab-btn" onclick="showTab('categorias')">Gerenciar Categorias</button>
+        </div>
+        
+        <!-- Aba de Cadastros -->
+        <div id="cadastros" class="tab-content">
+            <div class="card">
+                <h2>➕ Cadastrar Categoria</h2>
+                <div id="msg-categoria"></div>
+                <div class="form-group">
+                    <label for="nome-categoria">Nome da Categoria:</label>
+                    <input type="text" id="nome-categoria" placeholder="Ex: Eletrônicos">
+                </div>
+                <button class="btn btn-primary" onclick="cadastrarCategoria()">Cadastrar Categoria</button>
+            </div>
+            
+            <div class="card">
+                <h2>➕ Cadastrar Produto</h2>
+                <div id="msg-produto"></div>
+                <div class="form-group">
+                    <label for="nome-produto">Nome do Produto:</label>
+                    <input type="text" id="nome-produto" placeholder="Ex: Notebook">
+                </div>
+                <div class="form-group">
+                    <label for="desc-produto">Descrição:</label>
+                    <textarea id="desc-produto" rows="3" placeholder="Descrição do produto"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="preco-produto">Preço (R$):</label>
+                    <input type="number" id="preco-produto" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="categoria-produto">Categoria:</label>
+                    <select id="categoria-produto">
+                        <option value="">Selecione uma categoria</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="cadastrarProduto()">Cadastrar Produto</button>
+            </div>
+        </div>
+        
+        <!-- Aba de Listagem -->
+        <div id="listagem" class="tab-content hidden">
+            <div class="card">
+                <h2>📋 Lista de Produtos</h2>
+                <div id="msg-listagem"></div>
+                <button class="btn btn-primary" onclick="listarProdutos()">🔄 Atualizar Lista</button>
+                <table id="tabela-produtos">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th>Preço</th>
+                            <th>Categoria</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Aba de Busca -->
+        <div id="busca" class="tab-content hidden">
+            <div class="card">
+                <h2>🔍 Buscar Produto por ID</h2>
+                <div id="msg-busca"></div>
+                <div class="search-box">
+                    <input type="number" id="id-busca" placeholder="Digite o ID do produto">
+                    <button class="btn btn-primary" onclick="buscarProduto()">Buscar</button>
+                </div>
+                <div id="resultado-busca"></div>
+            </div>
+        </div>
+        
+        <!-- Aba de Produtos por Categoria -->
+        <div id="categoria-produtos" class="tab-content hidden">
+            <div class="card">
+                <h2>📂 Produtos por Categoria</h2>
+                <div id="msg-categoria-produtos"></div>
+                <div class="form-group">
+                    <label for="categoria-selecionar">Selecione uma Categoria:</label>
+                    <select id="categoria-selecionar" onchange="listarProdutosPorCategoria()">
+                        <option value="">Selecione uma categoria</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="listarProdutosPorCategoria()">🔍 Buscar</button>
+                <table id="tabela-produtos-categoria">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th>Preço</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-categoria">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Aba de Categorias -->
+        <div id="categorias" class="tab-content hidden">
+            <div class="card">
+                <h2>🗂️ Gerenciar Categorias</h2>
+                <div id="msg-categorias"></div>
+                <button class="btn btn-primary" onclick="listarCategorias()">🔄 Atualizar Categorias</button>
+                <table id="tabela-categorias">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-categorias">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5001/api';
+
+        // Função para mostrar/abas
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (tabId === 'cadastros') carregarCategorias();
+            if (tabId === 'listagem') listarProdutos();
+            if (tabId === 'categorias') listarCategorias();
+            if (tabId === 'categoria-produtos') carregarCategoriasSelect();
+        }
+
+        // Mostrar mensagem
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => el.innerHTML = '', 3000);
+        }
+
+        // 1. Cadastrar Categoria
+        async function cadastrarCategoria() {
+            const nome = document.getElementById('nome-categoria').value.trim();
+            
+            if (!nome) {
+                showMessage('msg-categoria', 'Por favor, insira o nome da categoria', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/categorias`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('msg-categoria', `Categoria "${data.nome}" cadastrada com sucesso!`, 'success');
+                    document.getElementById('nome-categoria').value = '';
+                    carregarCategorias();
+                } else {
+                    showMessage('msg-categoria', data.erro, 'error');
+                }
+            } catch (error) {
+                showMessage('msg-categoria', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // Carregar categorias no select
+        async function carregarCategorias() {
+            try {
+                const response = await fetch(`${API_URL}/categorias`);
+                const categorias = await response.json();
+                
+                const select = document.getElementById('categoria-produto');
+                select.innerHTML = '<option value="">Selecione uma categoria</option>';
+                
+                categorias.forEach(cat => {
+                    select.innerHTML += `<option value="${cat.id}">${cat.nome}</option>`;
+                });
+            } catch (error) {
+                console.error('Erro ao carregar categorias:', error);
+            }
+        }
+
+        // 2. Cadastrar Produto
+        async function cadastrarProduto() {
+            const nome = document.getElementById('nome-produto').value.trim();
+            const descricao = document.getElementById('desc-produto').value.trim();
+            const preco = parseFloat(document.getElementById('preco-produto').value);
+            const categoria_id = parseInt(document.getElementById('categoria-produto').value);
+
+            if (!nome || isNaN(preco) || !categoria_id) {
+                showMessage('msg-produto', 'Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/produtos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, descricao, preco, categoria_id })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('msg-produto', `Produto "${data.nome}" cadastrado com sucesso!`, 'success');
+                    document.getElementById('nome-produto').value = '';
+                    document.getElementById('desc-produto').value = '';
+                    document.getElementById('preco-produto').value = '';
+                    document.getElementById('categoria-produto').value = '';
+                } else {
+                    showMessage('msg-produto', data.erro, 'error');
+                }
+            } catch (error) {
+                showMessage('msg-produto', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // 3. Listar Produtos
+        async function listarProdutos() {
+            try {
+                const response = await fetch(`${API_URL}/produtos`);
+                const produtos = await response.json();
+
+                const tbody = document.getElementById('corpo-tabela');
+                tbody.innerHTML = '';
+
+                if (produtos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">Nenhum produto cadastrado</td></tr>';
+                    return;
+                }
+
+                produtos.forEach(p => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.nome}</td>
+                            <td>${p.descricao || '-'}</td>
+                            <td>R$ ${p.preco.toFixed(2)}</td>
+                            <td>${p.categoria_nome}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                showMessage('msg-listagem', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // 4. Buscar Produto por ID
+        async function buscarProduto() {
+            const id = parseInt(document.getElementById('id-busca').value);
+            const resultado = document.getElementById('resultado-busca');
+
+            if (!id) {
+                showMessage('msg-busca', 'Por favor, insira um ID válido', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/produtos/${id}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultado.innerHTML = `
+                        <div class="produto-detalhes">
+                            <h3>Produto Encontrado</h3>
+                            <p><strong>ID:</strong> ${data.id}</p>
+                            <p><strong>Nome:</strong> ${data.nome}</p>
+                            <p><strong>Descrição:</strong> ${data.descricao || 'Sem descrição'}</p>
+                            <p><strong>Preço:</strong> R$ ${data.preco.toFixed(2)}</p>
+                            <p><strong>Categoria:</strong> ${data.categoria_nome}</p>
+                        </div>
+                    `;
+                } else {
+                    resultado.innerHTML = '';
+                    showMessage('msg-busca', data.erro, 'error');
+                }
+            } catch (error) {
+                showMessage('msg-busca', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // 5. Listar Categorias
+        async function listarCategorias() {
+            try {
+                const response = await fetch(`${API_URL}/categorias`);
+                const categorias = await response.json();
+
+                const tbody = document.getElementById('corpo-categorias');
+                tbody.innerHTML = '';
+
+                if (categorias.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center">Nenhuma categoria cadastrada</td></tr>';
+                    return;
+                }
+
+                categorias.forEach(cat => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${cat.id}</td>
+                            <td>${cat.nome}</td>
+                            <td>
+                                <button class="btn btn-danger" onclick="deletarCategoria(${cat.id}, '${cat.nome}')">🗑️ Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                showMessage('msg-categorias', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // 6. Deletar Categoria
+        async function deletarCategoria(id, nome) {
+            if (!confirm(`Tem certeza que deseja excluir a categoria "${nome}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/categorias/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('msg-categorias', data.mensagem, 'success');
+                    listarCategorias();
+                } else {
+                    showMessage('msg-categorias', data.erro, 'error');
+                }
+            } catch (error) {
+                showMessage('msg-categorias', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // Carregar categorias no select da aba de produtos por categoria
+        async function carregarCategoriasSelect() {
+            try {
+                const response = await fetch(`${API_URL}/categorias`);
+                const categorias = await response.json();
+                
+                const select = document.getElementById('categoria-selecionar');
+                select.innerHTML = '<option value="">Selecione uma categoria</option>';
+                
+                categorias.forEach(cat => {
+                    select.innerHTML += `<option value="${cat.id}">${cat.nome}</option>`;
+                });
+            } catch (error) {
+                console.error('Erro ao carregar categorias:', error);
+            }
+        }
+
+        // Listar produtos por categoria
+        async function listarProdutosPorCategoria() {
+            const categoriaId = document.getElementById('categoria-selecionar').value;
+            
+            if (!categoriaId) {
+                showMessage('msg-categoria-produtos', 'Por favor, selecione uma categoria', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/produtos`);
+                const produtos = await response.json();
+                
+                // Filtrar produtos pela categoria selecionada
+                const produtosFiltrados = produtos.filter(p => p.categoria_id === parseInt(categoriaId));
+                
+                const tbody = document.getElementById('corpo-tabela-categoria');
+                tbody.innerHTML = '';
+
+                if (produtosFiltrados.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">Nenhum produto encontrado nesta categoria</td></tr>';
+                    return;
+                }
+
+                produtosFiltrados.forEach(p => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.nome}</td>
+                            <td>${p.descricao || '-'}</td>
+                            <td>R$ ${p.preco.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                showMessage('msg-categoria-produtos', 'Erro ao conectar com o servidor', 'error');
+            }
+        }
+
+        // Carregar categorias ao iniciar
+        carregarCategorias();
+    </script>
+</body>
+</html>
